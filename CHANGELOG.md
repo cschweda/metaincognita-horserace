@@ -2,6 +2,10 @@
 
 All notable changes to Two-Bit Downs.
 
+## [Unreleased]
+
+- A lap counter over the table: 1/2, then a lit "Final lap" 2/2 and a bell as the leader crosses the line.
+
 ## [0.1.0] - 2026-12-26
 
 First version.

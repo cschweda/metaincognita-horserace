@@ -1,7 +1,7 @@
 // The race caller. He sees what you see: the order right now, and nothing more.
 import type { Horse } from '~/engine/board'
 import type { Order, Run } from '~/engine/race'
-import { standings, STRETCH } from '~/engine/race'
+import { LAPS, standings, STRETCH } from '~/engine/race'
 
 export interface Call { t: number, text: string }
 
@@ -16,7 +16,7 @@ export function callRace(run: Run, names: readonly string[]): Call[] {
   let [last, way, half] = [0.08, 0, false]
   for (let t = 0.1; t < STRETCH - 0.02; t += 0.01) {
     const now = standings(run, t)
-    if (!half && t >= 0.5) {
+    if (!half && run.at(now[0]!, t) >= LAPS - 1) { // as the leader crosses the line, with the lap sign
       half = true
       last = t
       front = now[0]!
