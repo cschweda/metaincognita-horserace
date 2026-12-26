@@ -1,0 +1,47 @@
+name: ci
+
+on: push
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@v5
+
+      - name: Install node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 22
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Lint
+        run: pnpm run lint
+
+      - name: Typecheck
+        run: pnpm run typecheck
+
+      - name: Test (coverage-gated)
+        run: pnpm run test:coverage
+
+      - name: Engine purity — app/engine must not import UI frameworks
+        run: |
+          if grep -rnE "from ['\"](vue|pinia|#app|#imports|@nuxt|nuxt)" app/engine; then
+            echo "app/engine imports a UI framework — the engine must stay pure" >&2
+            exit 1
+          fi
+
+      - name: Build (generate — prerendered dist + per-build CSP hashes)
+        run: pnpm run generate
+
+      - name: CSP smoke — boot dist under the real production headers
+        run: pnpm run smoke:csp
+        env:
+          CSP_SMOKE_REQUIRE: 1

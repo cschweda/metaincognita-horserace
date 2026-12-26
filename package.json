@@ -1,0 +1,48 @@
+{
+  "name": "metaincognita-horserace",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "nuxt build && node scripts/csp-hashes.mjs",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate && node scripts/csp-hashes.mjs",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "lint": "eslint .",
+    "check": "pnpm lint && pnpm typecheck && pnpm test",
+    "typecheck": "nuxt typecheck && vue-tsc -p tsconfig.tests.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "smoke:csp": "node scripts/csp-smoke.mjs",
+    "og": "node scripts/og-image.mjs"
+  },
+  "dependencies": {
+    "@iconify-json/lucide": "^1.2.169",
+    "@nuxt/ui": "^4.13.3",
+    "@pinia/nuxt": "^0.11.3",
+    "nuxt": "^4.7.1",
+    "pinia": "^3.0.4",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "@nuxt/eslint": "^1.17.0",
+    "@vitejs/plugin-vue": "^6.1.2",
+    "@vitest/coverage-v8": "^4.1.12",
+    "@vue/test-utils": "^2.6.0",
+    "esbuild": "0.28.2",
+    "eslint": "^10.17.0",
+    "happy-dom": "^21.0.4",
+    "puppeteer-core": "^25.19.0",
+    "tsx": "^4.23.16",
+    "typescript": "^6.0.3",
+    "vitest": "^4.1.12",
+    "vue": "^3.5.48",
+    "vue-tsc": "^3.4.4"
+  },
+  "packageManager": "pnpm@10.33.0",
+  "engines": {
+    "node": ">=22"
+  }
+}
