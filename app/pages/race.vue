@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useWall } from '~/composables/useWall'
+import type { Horse } from '~/engine/board'
 import { pairName, PAIRS } from '~/engine/board'
-import { slipPays } from '~/engine/bets'
+import { PAIR_AT } from '~/engine/form'
 import { useTrackStore } from '~/stores/track'
 import { useTrophyStore } from '~/stores/trophies'
 import { play, playPost } from '~/utils/casinoAudio'
@@ -13,13 +14,15 @@ const store = useTrackStore()
 const trophies = useTrophyStore()
 const wall = useWall(() => store.room)
 const room = computed(() => roomById(store.room))
-const HELLO = 'Pick the two that will finish first and second. Either order wins.'
-const said = ref(store.phase === 'result' ? 'The race is over. Ready for the next one?' : HELLO)
-const paid = computed(() => store.winner === null ? 0 : slipPays(store.slip, store.pays, store.winner))
-const field = computed(() => room.value.names.map((name, i) => ({ n: i + 1, name, silk: SILKS[i + 1 as 1] })))
+const hello = (): string => store.card === null
+  ? 'Pick the two that will finish first and second. Either order wins.'
+  : `${store.laps === 1 ? 'One lap' : 'Two laps'} on a ${store.card.wet ? 'wet' : 'dry'} track. Who does that suit?`
+const said = ref(store.phase === 'result' ? 'The race is over. Ready for the next one?' : hello())
+const paid = computed(() => store.paid)
+const field = computed(() => store.names.map((name, i) => ({ n: i + 1, name, silk: SILKS[i + 1 as 1] })))
 const last = computed(() => store.records.slice(-20).toReversed().map((r) => {
   const pair = PAIRS.findIndex(p => p.includes(r.order[0]) && p.includes(r.order[1]))
-  return { id: r.id, pair, pays: r.pays[pair]! }
+  return { id: r.id, pair, pays: r.pays[store.form ? PAIR_AT + pair : pair]!, order: r.order.slice(0, 2) as Horse[] }
 }))
 /** the "you made your goal" note, until it is waved away */
 const kept = ref(false)
@@ -28,7 +31,7 @@ const tableEl = ref<HTMLElement | null>(null)
 let hush = (): void => {}
 watch(() => store.phase, (phase) => {
   if (phase === 'betting') {
-    said.value = HELLO
+    said.value = hello()
     if (!store.quick && !store.over) hush = playPost()
   }
   if (phase === 'running') hush()
@@ -57,7 +60,8 @@ function onKey(e: KeyboardEvent): void {
   if (el?.closest('input, select, textarea')) return
   if (/^\d$/.test(e.key)) {
     const before = store.onSlip
-    store.add((Number(e.key) + 9) % 10)
+    const n = (Number(e.key) + 9) % 10
+    if (!store.form || n < 5) store.add(n)
     if (store.onSlip > before) play('coins', 1)
   } else if ((e.key === ' ' || e.key === 'Enter') && !el?.closest('button, a')) {
     e.preventDefault()
@@ -96,6 +100,7 @@ onBeforeUnmount(() => {
           {{ said }}
         </p>
         <ul
+          v-if="!store.form"
           class="field"
           :aria-label="`Today's ${room.one}s`"
         >
@@ -114,7 +119,7 @@ onBeforeUnmount(() => {
             Last 20 results
           </h2>
           <p v-if="last.length === 0">
-            Nothing yet. When there is, it won't help you pick: every race starts from scratch.
+            {{ store.form ? 'Nothing yet. These are the first two home, in order.' : 'Nothing yet. When there is, it won\'t help you pick: every race starts from scratch.' }}
           </p>
           <ol v-else>
             <li
@@ -123,6 +128,7 @@ onBeforeUnmount(() => {
             >
               <PairBadge
                 :pair="l.pair"
+                :horses="store.form ? l.order : undefined"
                 small
               /> <span>{{ l.pays }}</span>
             </li>
@@ -164,7 +170,7 @@ onBeforeUnmount(() => {
             class="note"
             data-test="broke"
           >
-            <b>That was the last quarter.</b>
+            <b>{{ store.money === 0 ? 'That was the last quarter.' : `${dollars(store.money)} left, and a bet is $1.` }}</b>
             <div>
               <button
                 type="button"
@@ -175,7 +181,7 @@ onBeforeUnmount(() => {
             </div>
           </div>
           <div class="tools">
-            <h2>{{ store.phase === 'betting' ? 'Pays for each quarter' : store.phase === 'running' ? 'No more bets' : 'The result' }}</h2>
+            <h2>{{ store.phase === 'betting' ? store.form ? 'Pays for each $1' : 'Pays for each quarter' : store.phase === 'running' ? 'No more bets' : 'The result' }}</h2>
             <button
               type="button"
               role="switch"
@@ -192,12 +198,13 @@ onBeforeUnmount(() => {
               data-test="quick"
               @click="store.quick = !store.quick"
             >
-              Quick race {{ store.quick ? 'on' : 'off' }}
+              {{ store.form ? 'Quick' : 'Quick race' }} {{ store.quick ? 'on' : 'off' }}
             </button>
           </div>
-          <OddsBoard />
+          <FormBoard v-if="store.form" />
+          <OddsBoard v-else />
           <p
-            v-if="store.xray"
+            v-if="store.xray && !store.form"
             class="xray"
           >
             Every pair here pays back the same {{ (1 / store.pays.reduce((s, p) => s + 1 / p, 0) * 100).toFixed(1) }}¢ of each dollar.
@@ -211,7 +218,10 @@ onBeforeUnmount(() => {
             :class="{ win: paid > store.onSlip }"
             data-test="paid"
           >
-            <template v-if="store.onSlip === 0">
+            <template v-if="store.form">
+              {{ store.names[store.order![0] - 1] }}, then {{ store.names[store.order![1] - 1] }}. {{ store.onSlip === 0 ? 'You had no bet.' : paid === 0 ? `You lost ${dollars(store.onSlip)}.` : `You get ${dollars(paid)} for the ${dollars(store.onSlip)} you bet.${paid < store.onSlip ? ' That\'s a loss.' : ''}` }}
+            </template>
+            <template v-else-if="store.onSlip === 0">
               {{ pairName(store.winner!) }} came in. You had nothing on it.
             </template>
             <template v-else-if="paid === 0">
@@ -256,7 +266,7 @@ onBeforeUnmount(() => {
             </button>
           </div>
           <p class="keys">
-            Keys: 1 to 0 add a quarter to a pair, Space starts.
+            {{ store.form ? 'Keys: 1 to 5 put $1 on a horse to win, Space starts.' : 'Keys: 1 to 0 add a quarter to a pair, Space starts.' }}
           </p>
         </template>
       </div>
@@ -286,7 +296,7 @@ onBeforeUnmount(() => {
 .page { min-height: 100%; padding: 12px; display: grid; gap: 12px; align-content: start; justify-content: center; grid-template-columns: minmax(0, 1500px); color: #fff; }
 .cols { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 12px; align-items: start; }
 .left { display: grid; gap: 8px; width: 100%; max-width: calc((100vh - 270px) * 1.79); min-width: min(100%, 560px); margin: 0 auto; }
-.right { display: grid; gap: 10px; padding: 12px; border-radius: 16px; background: #12060cf2; }
+.right { display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: #12060cf2; }
 .caller { min-height: 46px; display: grid; place-items: center; padding: 6px 12px; border-radius: 10px; background: #050807; color: #ffb84a; font: 700 clamp(15px, 1.5vw, 19px)/1.25 Orbitron, monospace; text-align: center; }
 .field { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; padding: 7px 10px; border-radius: 10px; background: #12060cf2; font-size: 14px; }
 .field li { display: flex; align-items: center; gap: 6px; }
@@ -308,7 +318,7 @@ h2 { font: 17px/1.2 Bungee, sans-serif; color: var(--trim); }
 button:disabled { opacity: .55; cursor: default; }
 button:hover:not(:disabled) { filter: brightness(1.15); }
 button:focus-visible, a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.paid { padding: 9px 12px; border-radius: 10px; background: #3a2028; font-size: 16px; font-weight: 600; }
+.paid { padding: 6px 12px; border-radius: 10px; background: #3a2028; font-size: 15px; line-height: 1.35; font-weight: 600; }
 .win { background: #ffe27a; color: #2a1408; }
 .xray { font-size: 14px; color: #9af0c0; }
 a { text-decoration: underline; text-underline-offset: 3px; }

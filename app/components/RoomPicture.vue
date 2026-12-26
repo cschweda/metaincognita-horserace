@@ -12,7 +12,7 @@ onMounted(async () => {
   // one at a time, so four of them don't hold the page up
   await new Promise(done => window.setTimeout(done, 60 * ROOMS.findIndex(r => r.id === props.room)))
   const g = el.value?.getContext('2d')
-  if (g) drawTable(g, SCALE, { room: roomById(props.room), laps: [0.93, 0.99, 0.945, 1.0, 0.9], clock: 1.2, running: true, won: [], calm: true })
+  if (g) drawTable(g, SCALE, { room: roomById(props.room), laps: [0.93, 0.99, 0.945, 1.0, 0.9], clock: 1.2, running: true, won: [], mine: [], wet: false, calm: true })
 })
 </script>
 

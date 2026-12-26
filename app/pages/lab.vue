@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from 'vue'
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { CUTS, cutById, DEFAULT_CUT } from '~/engine/board'
-import { planById, PLANS } from '~/engine/plans'
-import type { PlanId } from '~/engine/plans'
-import type { LabResult } from '~/engine/simulate'
-import { labRun } from '~/engine/simulate'
+import { FORM_PLANS } from '~/engine/form'
+import { PLANS } from '~/engine/plans'
+import type { AnyPlan, LabResult } from '~/engine/simulate'
+import { formReturn, labRun, planName } from '~/engine/simulate'
+import type { Mode } from '~/stores/track'
 import { useTrophyStore } from '~/stores/trophies'
 
 const PEOPLE = 2000
@@ -14,7 +15,14 @@ const cut = ref(DEFAULT_CUT)
 const races = ref<number>(200)
 const share = ref<number | null>(null)
 const results = ref<LabResult[]>([])
-const shown = ref<PlanId>('favorite')
+const shown = ref<AnyPlan>('favorite')
+const mode = ref<Mode>('classic')
+const plans = computed(() => mode.value === 'form' ? FORM_PLANS : PLANS)
+watch([mode, () => cut.value], () => {
+  window.clearTimeout(timer)
+  results.value = []
+  share.value = null
+})
 const keep = computed(() => cutById(cut.value).keep)
 let timer = 0
 
@@ -23,7 +31,8 @@ function run(): void {
   results.value = []
   share.value = 0
   const seed = crypto.getRandomValues(new Uint32Array(1))[0]!
-  const jobs = PLANS.map((p, i) => labRun({ plan: p.id, keep: keep.value, races: races.value, people: PEOPLE }, seed + i * 7919))
+  shown.value = mode.value === 'form' ? 'f-suited' : 'favorite'
+  const jobs = plans.value.map((p, i) => labRun({ plan: p.id, keep: keep.value, races: races.value, people: PEOPLE }, seed + i * 7919))
   const slice = (): void => {
     const until = performance.now() + 14
     while (performance.now() < until) {
@@ -43,10 +52,11 @@ function run(): void {
 }
 onBeforeUnmount(() => window.clearTimeout(timer))
 
-const total = computed(() => (PEOPLE * races.value * PLANS.length).toLocaleString('en-US'))
+const verdict = computed(() => `Backing the horse that suits the day is worth $${(formReturn('f-suited', keep.value) * 100).toFixed(0)} of each $100 bet. Backing the best recent finishes is worth $${(formReturn('f-lately', keep.value) * 100).toFixed(0)}.`)
+const total = computed(() => (PEOPLE * races.value * plans.value.length).toLocaleString('en-US'))
 const rows = computed(() => results.value.map(r => ({
   id: r.plan,
-  name: planById(r.plan).name,
+  name: planName(r.plan),
   back: `$${(r.returned * 100).toFixed(1)}`,
   hits: r.hits >= 0.9995 ? '100%' : `${(r.hits * 100).toFixed(1)}%`,
   ahead: `${(r.ahead * 100).toFixed(1)}%`,
@@ -63,7 +73,7 @@ const chart = computed(() => {
   const top = Math.max(...bars.map(b => b.n))
   const money = (x: number): string => `${x < 0 ? '−' : '+'}$${Math.abs(Math.round(x)).toLocaleString('en-US')}`
   return {
-    name: planById(r.plan).name,
+    name: planName(r.plan),
     bars: bars.map((b, i) => ({ x: i * 25, h: b.n / top * 150, up: b.from + step / 2 > 0 })),
     zero: lo < 0 && hi > 0 ? -lo / (step * 24) * 600 : null,
     lo: money(lo), hi: `${money(hi)}${hi < r.ends.at(-1)! ? ' and up' : ''}`,
@@ -79,11 +89,20 @@ const chart = computed(() => {
         <span class="text-amber-400">Race</span> Lab
       </h1>
       <p class="text-neutral-300 max-w-2xl leading-relaxed">
-        Seven ways to pick a pair, tried by 2,000 pretend people each, betting $1 a race. The boards, the draw and the pays are the ones on the table.
+        Ways to pick a bet, tried by 2,000 pretend people each, betting $1 a race. The boards, the draw and the pays are the ones on the table.
       </p>
     </header>
 
     <div class="panel controls">
+      <label>Game
+        <select
+          v-model="mode"
+          data-test="lab-mode"
+        >
+          <option value="classic">Classic</option>
+          <option value="form">Racing Form</option>
+        </select>
+      </label>
       <label>House keeps
         <select
           v-model="cut"
@@ -125,7 +144,7 @@ const chart = computed(() => {
             class="verdict"
             data-test="lab-verdict"
           >
-            Every plan got back about ${{ ((1 - keep) * 100).toFixed(0) }} of each $100 bet.
+            {{ mode === 'form' ? verdict : `Every plan got back about $${((1 - keep) * 100).toFixed(0)} of each $100 bet.` }}
           </p>
           <div class="scroll">
             <table data-test="lab-table">
@@ -168,7 +187,7 @@ const chart = computed(() => {
             </table>
           </div>
           <p class="small">
-            That was {{ total }} races. The small differences in the second column are luck: long shots pay so seldom that even {{ (PEOPLE * races).toLocaleString('en-US') }} races leave them a few dollars out. Run it again and they move.
+            That was {{ total }} races. {{ mode === 'form' ? 'The X-ray plan sees each horse\'s true ability, which no player can. Its bets are mostly exactas that' : 'The small differences in the second column are luck: long shots' }} pay so seldom that even {{ (PEOPLE * races).toLocaleString('en-US') }} races leave them a few dollars out. Run it again and they move.
           </p>
         </div>
         <figure
@@ -207,7 +226,7 @@ const chart = computed(() => {
         v-else-if="share === null"
         class="panel"
       >
-        Before you run it, guess: which plan loses least?
+        Before you run it, guess: {{ mode === 'form' ? 'does reading the form beat the house?' : 'which plan loses least?' }}
       </p>
     </div>
 
@@ -215,7 +234,7 @@ const chart = computed(() => {
       <h2>The plans</h2>
       <dl>
         <div
-          v-for="p in PLANS"
+          v-for="p in plans"
           :key="p.id"
         >
           <dt>{{ p.name }}</dt><dd>{{ p.about }}.</dd>

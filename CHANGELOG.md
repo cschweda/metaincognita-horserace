@@ -2,6 +2,13 @@
 
 All notable changes to Two-Bit Downs.
 
+## [Unreleased]
+
+- **Racing Form**, a second way to play. Twelve horses race again and again, each with a record, a way of running and a track it likes. Races are one lap or two, wet or dry. Bet to win, to place, on two together or on the exact order. The crowd sets the prices and is sometimes wrong, so reading the form pays. Classic is unchanged and still the default.
+- In both games: your horses are marked in the race, a live running order, and a slow close-up of the finish.
+- A lesson on reading the form, a Race Lab test for it, and two more trophies.
+- A lap counter over the table: 1/2, then a lit "Final lap" 2/2 and a bell as the leader crosses the line.
+
 ## [0.1.0] - 2026-12-26
 
 First version.

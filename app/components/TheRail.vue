@@ -1,15 +1,18 @@
 <!-- The regulars, their systems and how those are going. -->
 <script setup lang="ts">
 import { computed } from 'vue'
+import { PAIRS } from '~/engine/board'
+import { FORM_BETS } from '~/engine/form'
 import { useTrackStore } from '~/stores/track'
 import { signed } from '~/utils/money'
 import { REGULARS } from '~/utils/regulars'
 
 const store = useTrackStore()
 const people = computed(() => REGULARS.map((r) => {
-  const pair = store.railBets.find(b => b.id === r.id)!.pair!
+  const { bet } = store.railBets.find(b => b.id === r.id)!
+  const horses = store.form ? FORM_BETS[bet]!.horses : PAIRS[bet]!
   // once the race is paid, "due" has moved on: show what they had on the race just run
-  return { ...r, pair, net: store.rail[r.id] ?? 0 }
+  return { ...r, creed: store.form ? r.formCreed : r.creed, horses, net: store.rail[r.id] ?? 0 }
 }))
 const together = computed(() => people.value.reduce((sum, p) => sum + p.net, 0))
 </script>
@@ -31,7 +34,7 @@ const together = computed(() => people.value.reduce((sum, p) => sum + p.net, 0))
         <div><b>{{ p.name }}</b> <span>{{ p.creed }}</span></div>
         <PairBadge
           v-if="store.phase !== 'result'"
-          :pair="p.pair"
+          :horses="p.horses"
           small
         />
         <strong :class="{ up: p.net > 0 }">{{ signed(p.net) }}</strong>

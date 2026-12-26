@@ -181,6 +181,10 @@ export interface TableView {
   running: boolean
   /** the racers in the winning pair, once the race is over */
   won: readonly Horse[]
+  /** the racers you have money on */
+  mine: readonly Horse[]
+  /** rain */
+  wet: boolean
   /** no blinking and no moving lights */
   calm: boolean
 }
@@ -205,6 +209,23 @@ export function drawTable(ctx: CanvasRenderingContext2D, scale: number, v: Table
   ctx.setTransform(scale, 0, 0, scale, 0, 0)
   if (!post) finishPost(ctx, v)
   drawAir(ctx, v.room, v.clock, v.calm)
+  if (v.wet) rain(ctx, v)
+}
+
+function rain(ctx: CanvasRenderingContext2D, v: TableView): void {
+  ctx.fillStyle = '#10204a30'
+  ctx.fillRect(0, 0, TABLE_W, TABLE_H)
+  ctx.strokeStyle = '#cfe6ff66'
+  ctx.lineWidth = 1.4
+  ctx.beginPath()
+  for (let i = 0; i < 90; i++) {
+    const fall = v.calm ? 0 : v.clock * (520 + i % 7 * 40)
+    const y = (i * 97 + fall) % (TABLE_H + 40) - 20
+    const x = (i * 173.3) % (TABLE_W + 60) - y * 0.12
+    ctx.moveTo(x, y)
+    ctx.lineTo(x - 2.6, y + 20)
+  }
+  ctx.stroke()
 }
 
 const SIZE = 0.72
@@ -223,6 +244,25 @@ function racer(ctx: CanvasRenderingContext2D, scale: number, v: TableView, r: { 
   ctx.beginPath()
   ctx.ellipse(s.x, s.y + 1, 44 * k * Math.abs(wide) + 6, 6 * s.k + 8 * Math.abs(r.tz), 0, 0, 7)
   ctx.fill()
+  if (v.mine.includes(r.h)) { // yours: a gold spot underfoot and an arrow overhead
+    ctx.fillStyle = '#ffe27a59'
+    ctx.strokeStyle = '#ffe27a'
+    ctx.lineWidth = 2.5
+    ctx.beginPath()
+    ctx.ellipse(s.x, s.y + 1, 50 * s.k * SIZE + 8, 13, 0, 0, 7)
+    ctx.fill()
+    ctx.stroke()
+    const y = s.y - 104 * k - (v.calm ? 0 : Math.abs(Math.sin(v.clock * 4)) * 4)
+    ctx.fillStyle = '#ffe27a'
+    ctx.strokeStyle = '#2a1408'
+    ctx.beginPath()
+    ctx.moveTo(s.x - 9, y - 12)
+    ctx.lineTo(s.x + 9, y - 12)
+    ctx.lineTo(s.x, y)
+    ctx.closePath()
+    ctx.stroke()
+    ctx.fill()
+  }
   if (winner) {
     ctx.strokeStyle = SILKS[r.h].cloth
     ctx.lineWidth = 5
