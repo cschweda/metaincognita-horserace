@@ -38,6 +38,7 @@ export interface Run {
   gaps: readonly number[]
   /** second and third could not be told apart by eye: the pair hung on it */
   photo: boolean
+  laps: number
 }
 
 const smooth = (x: number): number => {
@@ -45,14 +46,19 @@ const smooth = (x: number): number => {
   return c * c * (3 - 2 * c)
 }
 
-export function makeRun(rng: Rng, order: Order): Run {
+/** `lean` is how far each horse likes to run ahead of the field, in laps, or behind it. It is
+ * gone by the line, and it is no hint: it comes from the form, not from the draw. */
+export function makeRun(rng: Rng, order: Order, laps = LAPS, lean: readonly number[] = [0, 0, 0, 0, 0]): Run {
+  // a shorter race leaves less room to wander
+  const room = laps === LAPS ? 1 : 0.4
+
   const gaps = [0]
   // one race in four is a photo for second, which is the place that decides the bet
   const photo = rng() < 0.25
   gaps.push(0.006 + rng() * 0.022)
   gaps.push(gaps[1]! + (photo ? 0.002 + rng() * (PHOTO_GAP - 0.0025) : 0.012 + rng() * 0.03))
-  gaps.push(gaps[2]! + 0.012 + rng() * 0.035)
-  gaps.push(gaps[3]! + 0.012 + rng() * 0.05)
+  gaps.push(gaps[2]! + (0.012 + rng() * 0.035) * room)
+  gaps.push(gaps[3]! + (0.012 + rng() * 0.05) * room)
   const sway = HORSES.map(() => [1.3, 2.4, 3.9].map((f, i) => ({
     f: f * (0.85 + rng() * 0.3),
     turn: rng() * 2 * Math.PI,
@@ -63,12 +69,13 @@ export function makeRun(rng: Rng, order: Order): Run {
   return {
     gaps,
     photo,
+    laps,
     at: (h, t) => {
       if (t <= 0) return 0
       const place = order.indexOf(h)
       // they bunch up at the gate and at the line; in between it is anyone's race
       const loose = smooth(t / 0.16) * smooth((1 - t) / (1 - STRETCH))
-      const run = LAPS * t + waves(h, Math.min(1, t)) * loose
+      const run = laps * t + (waves(h, Math.min(1, t)) * loose + lean[h - 1]! * smooth(t / 0.16) * smooth((1 - t) / 0.7)) * room
       return run - gaps[place]! * smooth((t - STRETCH) / (1 - STRETCH))
     }
   }

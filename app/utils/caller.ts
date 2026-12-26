@@ -1,7 +1,7 @@
 // The race caller. He sees what you see: the order right now, and nothing more.
 import type { Horse } from '~/engine/board'
 import type { Order, Run } from '~/engine/race'
-import { LAPS, standings, STRETCH } from '~/engine/race'
+import { standings, STRETCH } from '~/engine/race'
 
 export interface Call { t: number, text: string }
 
@@ -13,10 +13,10 @@ export function callRace(run: Run, names: readonly string[]): Call[] {
   let front = standings(run, 0.08)[0]!
   say(0.08, `${n(front)} is first away`)
   const ways = [(h: Horse) => `${n(h)} takes the lead`, (h: Horse) => `Here comes ${n(h)}!`, (h: Horse) => `${n(h)} goes to the front`, (h: Horse) => `Now it's ${n(h)}`]
-  let [last, way, half] = [0.08, 0, false]
+  let [last, way, half] = [0.08, 0, run.laps === 1]
   for (let t = 0.1; t < STRETCH - 0.02; t += 0.01) {
     const now = standings(run, t)
-    if (!half && run.at(now[0]!, t) >= LAPS - 1) { // as the leader crosses the line, with the lap sign
+    if (!half && run.at(now[0]!, t) >= run.laps - 1) { // as the leader crosses the line, with the lap sign
       half = true
       last = t
       front = now[0]!
@@ -35,4 +35,9 @@ export function callRace(run: Run, names: readonly string[]): Call[] {
 
 export function resultCall(order: Order, names: readonly string[], pays: number, photo: boolean): string {
   return `${photo ? 'The photo says' : 'It\'s'} ${names[order[0] - 1]} and ${names[order[1] - 1]}! ${[order[0], order[1]].sort().join('-')} pays ${pays}.`
+}
+
+/** Racing Form: who won matters there, so the order is said as well. */
+export function formCall(order: Order, names: readonly string[], exacta: number, photo: boolean): string {
+  return `${names[order[0] - 1]} wins${photo ? ', and the photo gives second to' : ', with'} ${names[order[1] - 1]}${photo ? '' : ' second'}! The exacta pays ${exacta}.`
 }

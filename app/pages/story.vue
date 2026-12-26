@@ -76,6 +76,7 @@ const SOURCES = [
       <h2>What we changed</h2>
       <p>The bet, the range of prices, the 20-quarter limit and the way each pair's chance follows from its price are all like the original. The horses' looks, names and rooms are made up, and so are the four regulars.</p>
       <p>We added two things no casino offers: you choose the house's cut, and an X-ray shows the true odds before you bet.</p>
+      <p>Racing Form is ours alone. The real machine's horses had no past and no form: they were five numbers with prices. We gave twelve of them a record, a way of running and a track they like, and let a crowd set the prices, so that there is something to read. <NuxtLink to="/learn/form">How to read the form</NuxtLink>.</p>
       <NuxtLink
         class="go"
         to="/"

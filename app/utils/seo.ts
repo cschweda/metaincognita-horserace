@@ -20,6 +20,7 @@ export const PAGES: Record<string, PageInfo> = {
   '/learn/board/': { title: 'How to read the odds board and find the house edge', description: 'The board on a mechanical horse race gives away the house\'s cut. How to work it out in a minute, with a real board from a Laughlin casino.' },
   '/learn/due/': { title: 'No horse is ever due', description: 'A pair that hasn\'t come in for forty races is no likelier in the next one. Two hundred thousand races put it to the test.' },
   '/learn/long-shots/': { title: 'Favorites or long shots: which bet is better?', description: 'Every pair on the board costs the same per dollar. What changes is the ride: how often you win, and how long you can go without.' },
+  '/learn/form/': { title: 'How to read a racing form, with toy horses', description: 'Distance, track and recent finishes: what the form tells you, what the crowd gets wrong, and how much reading it is really worth.' },
   '/learn/glossary/': { title: 'Horse race glossary in plain English', description: 'Quinella, for one, house edge, takeout, photo finish and the other words you hear around a mechanical horse race, each explained simply.' },
   '/story/': { title: 'The story of the mechanical horse race', description: 'How a 1985 table of toy horses from Japan became a Las Vegas favorite, why the casinos took it out, and how it came back.' },
   '/history/': { title: 'Your races', description: 'Every race of your session: what you bet, what came in and what it paid. Kept only in your own browser.', personal: true },

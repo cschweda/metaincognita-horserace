@@ -152,7 +152,7 @@ function lounge(g: Ctx): void {
   g.fillText('Two-Bit Downs', 500, 83)
   g.font = '15px Bungee, sans-serif'
   g.fillStyle = '#ffe8c0'
-  g.fillText('PICK TWO · 25¢ A PAIR', 500, 126)
+  g.fillText('PLACE YOUR BETS', 500, 126)
   for (let i = 0; i < 52; i++) {
     const p = i < 20 ? [306 + i * 20.4, 41.5] : i < 26 ? [704, 52 + (i - 20) * 18] : i < 46 ? [694 - (i - 26) * 20.4, 152.5] : [296, 142 - (i - 46) * 18]
     const dead = [4, 5, 13, 24, 33, 40, 41].includes(i)

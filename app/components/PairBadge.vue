@@ -1,11 +1,12 @@
-<!-- Two saddlecloths: the pair you are betting on. -->
+<!-- Saddlecloths: the pair you are betting on, or any horses in any order. -->
 <script setup lang="ts">
 import { computed } from 'vue'
+import type { Horse } from '~/engine/board'
 import { PAIRS } from '~/engine/board'
 import { SILKS } from '~/utils/rooms'
 
-const props = defineProps<{ pair: number, small?: boolean }>()
-const cloths = computed(() => PAIRS[props.pair]!.map(h => ({ h, style: { background: SILKS[h].cloth, color: SILKS[h].ink } })))
+const props = defineProps<{ pair?: number, horses?: readonly Horse[], small?: boolean }>()
+const cloths = computed(() => (props.horses ?? PAIRS[props.pair ?? 0]!).map(h => ({ h, style: { background: SILKS[h].cloth, color: SILKS[h].ink } })))
 </script>
 
 <template>
@@ -13,7 +14,7 @@ const cloths = computed(() => PAIRS[props.pair]!.map(h => ({ h, style: { backgro
     class="badge"
     :class="{ small }"
   >
-    <span class="sr-only">{{ cloths[0]!.h }} and {{ cloths[1]!.h }}</span>
+    <span class="sr-only">{{ cloths.map(c => c.h).join(' and ') }}</span>
     <b
       v-for="c in cloths"
       :key="c.h"

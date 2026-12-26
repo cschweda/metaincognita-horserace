@@ -39,6 +39,8 @@ export const ROOMS: readonly Room[] = [
     names: ['Off Duty', 'Exact Change', 'Airport Flat Rate', 'Meter\'s Running', 'No Such Address']
   }
 ]
+/** The twelve that run in Racing Form, in every room. */
+export const STABLE_NAMES = ['Rent Money', 'Small Print', 'Early Bird Special', 'Plan B', 'Tax Refund', 'Never Again', 'Free Parking', 'Good Behavior', 'Double Coupon', 'Ask Again Later', 'Slow News Day', 'Left at the Altar'] as const
 export const roomById = (id: string): Room => ROOMS.find(r => r.id === id) ?? ROOMS[0]!
 
 /** The colors American tracks use for these numbers. */
