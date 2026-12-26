@@ -213,6 +213,11 @@ describe('the caller', () => {
         const said = names.filter(n => c.text.includes(n))
         if (said.length === 1) expect(said[0]).toBe(names[standings(run, c.t)[0]! - 1])
       })
+      const bell = calls.filter(c => c.text.startsWith('One lap to go'))
+      expect(bell).toHaveLength(1) // said as the leader crosses the line, no sooner
+      const leader = (t: number): number => run.at(standings(run, t)[0]!, t)
+      expect(leader(bell[0]!.t)).toBeGreaterThanOrEqual(1)
+      expect(leader(bell[0]!.t - 0.011)).toBeLessThan(1)
     }
     expect(resultCall([5, 3, 1, 2, 4], names, 15, true)).toBe('The photo says Five and Three! 3-5 pays 15.')
   })

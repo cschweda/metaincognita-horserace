@@ -1,5 +1,6 @@
 <!-- The table. Runs the race the store has drawn, then says so. -->
 <script setup lang="ts">
+import LapSign from '~/components/LapSign.vue'
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import type { Horse } from '~/engine/board'
 import { HORSES } from '~/engine/board'
@@ -29,6 +30,8 @@ const emit = defineEmits<{ call: [text: string] }>()
 const canvas = ref<HTMLCanvasElement | null>(null)
 const photoEl = ref<HTMLCanvasElement | null>(null)
 const showPhoto = ref(false)
+/** laps run by whoever is in front, for the sign */
+const leader = ref(0)
 const room = computed(() => roomById(store.room))
 
 let ctx: CanvasRenderingContext2D | null = null
@@ -37,6 +40,7 @@ let run: Run | null = null
 let calls: Call[] = []
 let laps: number[] = HORSES.map(() => 0)
 let photoTimer = 0
+let lastLap = false
 const still = window.matchMedia('(prefers-reduced-motion: reduce)')
 let size: ResizeObserver | null = null
 
@@ -59,6 +63,8 @@ function begin(): void {
   calls = callRace(run, room.value.names)
   started = performance.now()
   ;[spoken, strides, snapped] = [0, 0, false]
+  lastLap = false
+  leader.value = 0
   showPhoto.value = false
   play('bell')
 }
@@ -109,6 +115,11 @@ function tick(now: number): void {
   // without motion, the field moves up in a few plain steps
   if (still.matches) t = Math.floor(t * 12) / 12
   laps = HORSES.map((h: Horse) => pullUp(run!.at(h, Math.min(t, END))))
+  leader.value = Math.max(...laps)
+  if (!lastLap && leader.value >= LAPS - 1) { // the bell for the last lap
+    lastLap = true
+    play('bell')
+  }
   while (spoken < calls.length && calls[spoken]!.t <= t) emit('call', calls[spoken++]!.text)
   paint(now)
   const beat = Math.floor(laps[0]! * (store.quick ? 18 : 48))
@@ -129,6 +140,7 @@ onMounted(async () => {
   if (store.phase === 'result' && store.order !== null) { // reopened: put them back where they pulled up
     const over = makeRun(seededRng(store.seed), store.order)
     laps = HORSES.map(h => pullUp(over.at(h, END)))
+    leader.value = LAPS
   }
   size = new ResizeObserver(fit)
   size.observe(canvas.value)
@@ -144,7 +156,10 @@ onBeforeUnmount(() => {
 })
 watch(() => store.phase, (phase) => {
   if (phase === 'running') begin()
-  if (phase === 'betting') laps = HORSES.map(() => 0)
+  if (phase === 'betting') {
+    laps = HORSES.map(() => 0)
+    leader.value = 0
+  }
   if (run === null) paint(performance.now())
 })
 watch(() => store.room, () => paint(performance.now()))
@@ -157,6 +172,10 @@ watch(() => store.room, () => paint(performance.now()))
       data-test="table"
       role="img"
       :aria-label="`${room.name}: five ${room.one}s on an oval track`"
+    />
+    <LapSign
+      :state="store.phase === 'betting' ? 'waiting' : store.phase === 'result' || leader >= LAPS ? 'over' : 'running'"
+      :leader="leader"
     />
     <figure
       v-show="showPhoto"
@@ -173,7 +192,7 @@ watch(() => store.room, () => paint(performance.now()))
 </template>
 
 <style scoped>
-.course { position: relative; overflow: hidden; border: 4px solid var(--trim); border-radius: 16px; background: #14060c; box-shadow: 0 10px 40px #000a; }
+.course { container-type: inline-size; position: relative; overflow: hidden; border: 4px solid var(--trim); border-radius: 16px; background: #14060c; box-shadow: 0 10px 40px #000a; }
 .course > canvas { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 560; }
 .photo { position: absolute; left: 50%; top: 50%; width: min(56%, 420px); padding: 8px 8px 0; background: #f6efdc; color: #2a1410; transform: translate(-50%, -50%) rotate(-3deg); box-shadow: 0 14px 40px #000c; }
 .photo canvas { display: block; width: 100%; height: auto; aspect-ratio: 580 / 380; }
