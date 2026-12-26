@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
-import { slipPays, slipTotal } from '~/engine/bets'
+import { slipTotal } from '~/engine/bets'
+import type { Horse } from '~/engine/board'
 import { pairName } from '~/engine/board'
+import { betName, PAIR_AT, slipReturn } from '~/engine/form'
 import { winningPair } from '~/engine/race'
 import { useTrackStore } from '~/stores/track'
 import { dollars, signed } from '~/utils/money'
@@ -15,9 +17,9 @@ const rows = computed(() => store.records.slice(-shown.value).toReversed().map((
   const winner = winningPair(r.order)
   const bet = slipTotal(r.slip)
   return {
-    id: r.id, room: roomById(r.room).name, winner, pays: r.pays[winner]!,
-    bets: r.slip.flatMap((n, i) => n > 0 ? [`${pairName(i)} ${dollars(n)}`] : []).join(', ') || 'None',
-    net: slipPays(r.slip, r.pays, winner) - bet, bet, after: r.after
+    id: r.id, room: roomById(r.room).name, first: store.form ? r.order.slice(0, 2) as Horse[] : undefined, winner, pays: r.pays[store.form ? PAIR_AT + winner : winner]!,
+    bets: r.slip.flatMap((n, i) => n > 0 ? [`${store.form ? betName(i) : pairName(i)} ${dollars(n)}`] : []).join(', ') || 'None',
+    net: slipReturn(r.slip, r.pays, r.order) - bet, bet, after: r.after
   }
 }))
 /** Money after each race, as a line. */
@@ -55,7 +57,7 @@ const luck = computed(() => t.value.paid - t.value.bet + t.value.cost)
         <div><dt>Paid back</dt><dd>{{ dollars(t.paid) }}</dd></div>
         <div><dt>Winning races</dt><dd>{{ t.wins }} of {{ t.bets }}</dd></div>
         <div><dt>Best race</dt><dd>{{ signed(t.best) }}</dd></div>
-        <div><dt>The house's cut</dt><dd>{{ signed(-t.cost) }}</dd></div>
+        <div><dt>{{ store.form ? 'What the prices cost' : 'The house\'s cut' }}</dt><dd>{{ signed(-t.cost) }}</dd></div>
         <div><dt>Your luck</dt><dd>{{ signed(luck) }}</dd></div>
         <div><dt>How you're doing</dt><dd>{{ signed(store.net) }}</dd></div>
       </dl>
@@ -95,7 +97,7 @@ const luck = computed(() => t.value.paid - t.value.bet + t.value.cost)
               </th><th scope="col">
                 Came in
               </th><th scope="col">
-                Paid
+                {{ store.form ? 'Quinella paid' : 'Paid' }}
               </th><th scope="col">
                 Your bets
               </th><th scope="col">
@@ -116,6 +118,7 @@ const luck = computed(() => t.value.paid - t.value.bet + t.value.cost)
               <td>
                 <PairBadge
                   :pair="r.winner"
+                  :horses="r.first"
                   small
                 />
               </td>

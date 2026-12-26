@@ -18,12 +18,13 @@ Five toy horses run around a table. You bet pretend quarters on which two finish
 ## What's in it
 
 - **The race.** Ten pairs to bet on, 25¢ to $5 each, prices from 2 to 200. The winner is drawn after the last bet, and nothing in the running hints at it until the final stretch. Second place sometimes takes a photo.
+- **Two games.** Classic follows the casino's table. Racing Form is our own: twelve lasting horses with records and habits, wet and dry tracks, win, place, quinella and exacta bets, and a crowd whose prices can be wrong. At a 15% cut, backing the horse that suits the day gets back about 99¢ of each dollar; backing last week's winner, about 69¢.
 - **Four rooms.** The Back Lounge, 1994 (loud carpet, tired brass, dead bulbs), Neon Mile, Pyramid Stakes with camels, and Crosstown Cabs with taxis. Only the look changes.
 - **The house's cut is yours to choose.** 6%, 10%, 15% or 20%, spanning the kindest new machine and the worst old one that was measured.
 - **Money that means something.** Bring $20, pick a goal, and see your chance of making it beside your chance of going broke. When you go home, you see how much was the house's cut and how much was luck.
 - **X-ray.** How often each pair really comes in.
 - **The rail.** Marge bets favorites, Big Sal bets long shots, Dot has a lucky number and Vern bets on whoever is due. Watch how that goes.
-- **Race Lab.** Seven betting systems, up to 14 million races, in your browser.
+- **Race Lab.** Betting systems for both games, up to 14 million races, in your browser.
 - **Lessons, glossary, story, race history and trophies.**
 
 | | |
@@ -38,6 +39,7 @@ Five toy horses run around a table. You bet pretend quarters on which two finish
 **Good to know**
 
 - 15 "for one" means 15 coins back *including* yours. 15 "to one" would be 16.
+- In Classic, nothing you know about a horse helps. The real machine's horses had no form.
 - The prices give the house's cut away. Hardly anyone at the table does the sum.
 - At a real track, long shots are worse bets than favorites. Here they cost exactly the same.
 

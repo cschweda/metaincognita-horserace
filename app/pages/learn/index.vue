@@ -7,6 +7,7 @@ const topics = [
   { to: '/learn/board', icon: 'i-lucide-percent', title: 'Read the board', blurb: 'The prices give away exactly what the house keeps. How to work it out in a minute.' },
   { to: '/learn/due', icon: 'i-lucide-dices', title: 'No horse is due', blurb: 'Your pair hasn\'t come in for forty races. What are its chances now?' },
   { to: '/learn/long-shots', icon: 'i-lucide-activity', title: 'Favorites and long shots', blurb: 'They cost the same. They feel nothing alike.' },
+  { to: '/learn/form', icon: 'i-lucide-newspaper', title: 'How to read the form', blurb: 'In Racing Form the horses last and the crowd can be wrong. What to look for.' },
   { to: '/learn/glossary', icon: 'i-lucide-book-a', title: 'Glossary', blurb: 'Quinella, for one, takeout: the words around the table, in plain English.' }
 ]
 </script>

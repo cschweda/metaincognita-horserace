@@ -42,7 +42,7 @@ const rows = computed(() => results.value?.map((r, i) => ({
   <LearnPage
     title="Favorites and long shots"
     lead="Marge only bets the favorite. Big Sal only bets the longest shot. Which of them has it right?"
-    :next="{ to: '/learn/glossary', label: 'Next: the glossary' }"
+    :next="{ to: '/learn/form', label: 'Next: how to read the form' }"
   >
     <LearnSection
       title="They pay the same price"

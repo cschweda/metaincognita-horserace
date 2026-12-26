@@ -1,6 +1,7 @@
 <!-- Watches the play and pops each trophy up when it is earned. -->
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import { FORM_BETS, suits } from '~/engine/form'
 import { useTrackStore } from '~/stores/track'
 import { useTrophyStore } from '~/stores/trophies'
 import { play } from '~/utils/casinoAudio'
@@ -17,7 +18,15 @@ watch(() => store.totals.races, (now, was) => {
   trophies.sawRoom(race.room)
   trophies.earn(bets > 0 ? 'off' : 'watched')
   if (bets === race.slip.length) trophies.earn('cover')
-  if (store.winner !== null && race.slip[store.winner]! > 0) trophies.earn('cashed')
+  if (store.paid > 0) trophies.earn('cashed')
+  const card = store.card
+  if (card === null || bets === 0) return
+  trophies.earn('form')
+  const suited = (i: number): boolean => {
+    const s = suits(store.stable[card.runners[FORM_BETS[i]!.horses[0]! - 1]!]!, card)
+    return s.distance + s.track === 2
+  }
+  if (!store.xray && race.slip.some((n, i) => n > 0 && FORM_BETS[i]!.kind === 'win' && suited(i))) trophies.earn('eye')
 })
 watch(() => store.over, (over) => {
   if (!over) return
@@ -67,7 +76,6 @@ onBeforeUnmount(() => window.clearTimeout(timer))
 
 <style scoped>
 .spot { position: fixed; left: 12px; bottom: 48px; z-index: 60; max-width: calc(100vw - 24px); }
-@media (min-width: 1021px) { .spot { left: auto; right: 18px; } }
 .toast { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border: 3px solid #ffd24a; border-radius: 14px; background: #1c0a10; color: #fff; box-shadow: 0 8px 30px #000c; }
 svg { width: 34px; flex: none; }
 a { font-size: 14px; line-height: 1.3; }

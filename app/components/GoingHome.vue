@@ -27,7 +27,7 @@ const title = computed(() => store.goal !== null && store.money >= store.goal ? 
       <div><dt>Races you bet on</dt><dd>{{ store.totals.bets }}</dd></div>
       <div><dt>Bet in all</dt><dd>{{ dollars(store.totals.bet) }}</dd></div>
       <div>
-        <dt>The house's cut of that</dt><dd data-test="house">
+        <dt>{{ store.form ? 'What the prices cost you' : 'The house\'s cut of that' }}</dt><dd data-test="house">
           {{ signed(-store.totals.cost) }}
         </dd>
       </div>
@@ -40,7 +40,7 @@ const title = computed(() => store.goal !== null && store.money >= store.goal ? 
         <dt>How you did</dt><dd>{{ signed(net) }}</dd>
       </div>
     </dl>
-    <p>{{ luck >= 0 ? 'Luck was on your side.' : 'Luck was against you.' }} It comes and goes. The cut comes out of every bet, on every pair.</p>
+    <p>{{ luck >= 0 ? 'Luck was on your side.' : 'Luck was against you.' }} It comes and goes. {{ store.form ? store.totals.cost < 0 ? 'But you read the form well: your bets were worth more than you paid for them.' : 'The prices are what you can work on: read the form for horses that suit the day.' : 'The cut comes out of every bet, on every pair.' }}</p>
     <div class="go">
       <button
         type="button"

@@ -2,11 +2,10 @@
      caller says the same thing aloud, so the sign itself is hidden from screen readers. -->
 <script setup lang="ts">
 import { computed } from 'vue'
-import { LAPS } from '~/engine/race'
 
-const props = defineProps<{ state: 'waiting' | 'running' | 'over', /** laps run by the leader */ leader: number }>()
-const lap = computed(() => Math.min(LAPS, Math.max(1, Math.floor(props.leader) + 1)))
-const final = computed(() => props.state === 'running' && lap.value === LAPS)
+const props = defineProps<{ state: 'waiting' | 'running' | 'over', /** laps run by the leader */ leader: number, laps: number, /** what it's like out there, in Racing Form */ track?: string }>()
+const lap = computed(() => Math.min(props.laps, Math.max(1, Math.floor(props.leader) + 1)))
+const final = computed(() => props.state === 'running' && lap.value === props.laps)
 const title = computed(() => props.state === 'waiting' ? 'Race' : props.state === 'over' ? 'Finish' : final.value ? 'Final lap' : 'Lap')
 const filled = (n: number): string => `${Math.round((props.state === 'waiting' ? 0 : Math.min(1, Math.max(0, props.leader - n + 1))) * 100)}%`
 </script>
@@ -22,15 +21,19 @@ const filled = (n: number): string => `${Math.round((props.state === 'waiting' ?
     <span
       v-if="state === 'waiting'"
       class="count"
-    >{{ LAPS }} <small>laps</small></span>
+    >{{ laps }} <small>{{ laps === 1 ? 'lap' : 'laps' }}</small></span>
     <span
       v-else
       :key="lap"
       class="count"
-    >{{ lap }}/{{ LAPS }}</span>
+    >{{ lap }}/{{ laps }}</span>
+    <span
+      v-if="track"
+      class="title"
+    >{{ track }}</span>
     <span class="bars">
       <i
-        v-for="n in LAPS"
+        v-for="n in laps"
         :key="n"
       ><b :style="{ width: filled(n) }" /></i>
     </span>

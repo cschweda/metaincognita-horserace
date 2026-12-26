@@ -3,7 +3,8 @@ import { computed, onMounted, ref } from 'vue'
 import { GOAL_PLANS, useGoalOdds } from '~/composables/useGoalOdds'
 import { useWall } from '~/composables/useWall'
 import { CUTS } from '~/engine/board'
-import { planById } from '~/engine/plans'
+import { planName } from '~/engine/simulate'
+import type { Mode } from '~/stores/track'
 import { useTrackStore } from '~/stores/track'
 import { play } from '~/utils/casinoAudio'
 import { BRING, GOALS, short, USUAL_BET } from '~/utils/money'
@@ -13,11 +14,16 @@ const store = useTrackStore()
 const room = ref(store.room)
 const cut = ref(store.cut)
 const goal = ref<number | null>(store.goal)
+const mode = ref<Mode>(store.mode)
+const MODES = [
+  { id: 'classic', name: 'Classic', about: 'As in the casino' },
+  { id: 'form', name: 'Racing Form', about: 'Skill helps' }
+] as const
 const wall = useWall(() => room.value)
-const odds = useGoalOdds(() => cut.value)
+const odds = useGoalOdds(() => cut.value, () => mode.value)
 const best = computed(() => {
   const i = GOALS.indexOf(goal.value as 100)
-  return i < 0 || odds.value === null ? null : odds.value.map((row, p) => ({ plan: planById(GOAL_PLANS[p]!).name, ...row[i]! }))
+  return i < 0 || odds.value === null ? null : odds.value.map((row, p) => ({ plan: planName(GOAL_PLANS[mode.value][p]!), ...row[i]! }))
 })
 const sure = ref(false)
 onMounted(() => {
@@ -29,7 +35,7 @@ function start(): void {
     return
   }
   play('button')
-  store.newSession(room.value, cut.value, goal.value)
+  store.newSession(room.value, cut.value, goal.value, mode.value)
   void navigateTo('/race')
 }
 function back(): void {
@@ -97,8 +103,27 @@ function back(): void {
 
       <aside class="right">
         <fieldset>
-          <legend>You have {{ short(BRING) }}. What's the goal?</legend>
+          <legend>Pick your game</legend>
           <div class="goals">
+            <label
+              v-for="m in MODES"
+              :key="m.id"
+              :class="{ on: mode === m.id }"
+            >
+              <input
+                v-model="mode"
+                type="radio"
+                name="mode"
+                :value="m.id"
+                :data-test="`mode-${m.id}`"
+              >
+              {{ m.name }} <span>{{ m.about }}</span>
+            </label>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>You have {{ short(BRING) }}. Goal?</legend>
+          <div class="goals four">
             <label
               v-for="g in GOALS"
               :key="g"
@@ -111,7 +136,7 @@ function back(): void {
                 :value="g"
                 :data-test="`goal-${g}`"
               >
-              Leave with {{ short(g) }}
+              <span class="sr-only">Leave with</span> {{ short(g) }}
             </label>
             <label :class="{ on: goal === null }">
               <input
@@ -121,7 +146,7 @@ function back(): void {
                 :value="null"
                 data-test="goal-none"
               >
-              Just practice
+              Practice
             </label>
           </div>
         </fieldset>
@@ -187,6 +212,11 @@ function back(): void {
         >
           This ends the session you're in.
         </p>
+        <p v-if="mode === 'form'">
+          The same twelve horses race again and again. Each has a record, a way of running and a track it likes. Bet to win, to place, on two together, or on the exact order. <NuxtLink to="/learn/form">
+            How to read the form
+          </NuxtLink>
+        </p>
         <p class="fine">
           Pretend money. No account, nothing to buy.
         </p>
@@ -221,6 +251,10 @@ input { position: absolute; opacity: 0; }
 .cuts b { display: block; color: #ffb84a; font: 700 26px/1.1 Orbitron, monospace; }
 .cuts span { font-size: 13px; line-height: 1.3; display: block; margin-top: 4px; }
 .goals { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.goals span:not(.sr-only) { display: block; margin-top: 3px; font-size: 13px; font-weight: 500; }
+.four { grid-template-columns: repeat(4, auto); }
+.right a { text-decoration: underline; text-underline-offset: 3px; }
+.right a:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .goals label { padding: 11px 6px; text-align: center; font-weight: 700; font-size: 15px; }
 table { width: 100%; font-size: 15px; border-collapse: collapse; }
 caption { text-align: left; font-size: 15px; padding-bottom: 4px; }

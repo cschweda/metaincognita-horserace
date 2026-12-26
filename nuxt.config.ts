@@ -68,6 +68,7 @@ export default defineNuxtConfig({
         '/learn/board',
         '/learn/due',
         '/learn/long-shots',
+        '/learn/form',
         '/learn/glossary',
         '/story',
         '/history',
